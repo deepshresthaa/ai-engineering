@@ -9,6 +9,7 @@ if not my_api_key:
     raise ValueError("API KEY error")
 client=Groq(api_key=my_api_key)
 model='llama-3.3-70b-versatile'
+
 role="user"
 prompt="Who is virat kohli?"
 message={
