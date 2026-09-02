@@ -1,0 +1,10 @@
+# Credentials
+.env
+
+# Local Python environment and generated files
+.venv/
+__pycache__/
+*.py[cod]
+
+# Streamlit local configuration may contain secrets
+.streamlit/secrets.toml
