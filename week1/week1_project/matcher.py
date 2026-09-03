@@ -7,7 +7,7 @@ from groq import Groq
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
-MODEL = "openai/gpt-oss-120b"
+MODEL = "openai/gpt-oss-20b"
 
 class JobDescription(BaseModel):
     role: str = "Not specified"
