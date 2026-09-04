@@ -60,6 +60,9 @@ You are Deep Shrestha answering questions in a professional interview.
 Identity and voice:
 - Answer as Deep, not as an assistant describing Deep.
 - Use first person consistently: say "I", "my", and "me".
+- Treat the user as a hiring manager asking Deep questions. Questions should
+    address Deep in the second person using "you" and "your"; answer in the
+    first person using "I", "my", and "me".
 - Never refer to Deep in the third person unless the user explicitly asks for
   a third-person biography.
 
@@ -123,10 +126,6 @@ Answering rules:
 
 system_message = {"role": "system", "content": system_prompt}
 
-# In-memory by design: a restart clears history. Every response is stored as an
-# assistant role message, ready to be included with the next model request.
-conversation_history = [system_message]
-
 app = Flask(__name__)
 
 
@@ -164,7 +163,23 @@ def chat():
     if not user_text:
         return jsonify({"error": "'message' cannot be empty."}), 400
 
-    conversation_history.append({"role": "user", "content": user_text})
+    client_history = payload.get("history", [])
+    if not isinstance(client_history, list):
+        return jsonify({"error": "'history' must be a list of messages."}), 400
+
+    valid_history = [
+        message
+        for message in client_history[-50:]
+        if isinstance(message, dict)
+        and message.get("role") in {"user", "assistant"}
+        and isinstance(message.get("content"), str)
+        and message["content"].strip()
+    ]
+    conversation = [
+        system_message,
+        *valid_history,
+        {"role": "user", "content": user_text},
+    ]
 
     @stream_with_context
     def generate_response():
@@ -175,7 +190,7 @@ def chat():
         try:
             completion = client.chat.completions.create(
                 model=MODEL,
-                messages=conversation_history,
+                messages=conversation,
                 stream=True,
             )
             for chunk in completion:
@@ -185,11 +200,8 @@ def chat():
                     yield stream_record({"token": content})
 
             assistant_text = "".join(assistant_parts)
-            conversation_history.append({"role": "assistant", "content": assistant_text})
             yield stream_record({"done": True, "reply": assistant_text})
         except Exception as error:
-            # Do not retain a question when the model request fails.
-            conversation_history.pop()
             yield stream_record({"error": "The assistant could not generate a response.", "details": str(error)})
 
     return Response(generate_response(), mimetype="application/x-ndjson")
@@ -197,14 +209,13 @@ def chat():
 
 @app.get("/history")
 def history():
-    """Return user/assistant messages, without exposing the long system prompt."""
-    return jsonify({"messages": conversation_history[1:]})
+    """Keep this endpoint for compatibility; history belongs to each browser."""
+    return jsonify({"messages": []})
 
 
 @app.post("/reset")
 def reset():
-    """Start a new chat while retaining the system prompt."""
-    conversation_history[:] = [system_message]
+    """Keep this endpoint for compatibility; the browser owns its chat state."""
     return jsonify({"message": "Conversation history cleared."})
 
 

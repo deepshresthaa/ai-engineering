@@ -48,10 +48,10 @@ function renderAssistantContent(content) {
 
 function getFollowUps(messages) {
   const asked = messages.filter((message) => message.role === 'user').map((message) => message.content.toLowerCase()).join(' ');
-  if (asked.includes('project')) return ['What technical skills did I use in that project?', 'What was the hardest problem I solved?', 'How did I collaborate with the team?', 'What would I improve next time?', 'Tell me about my research experience.'];
-  if (asked.includes('skill') || asked.includes('technical')) return ['Which project best demonstrates my technical skills?', 'How do I approach a difficult engineering problem?', 'What are my strongest collaboration skills?', 'How have I used research in my work?', 'What kind of AI role suits me?'];
-  if (asked.includes('team') || asked.includes('leadership') || asked.includes('work')) return ['Tell me about my research and leadership experience.', 'How do I contribute to a collaborative team?', 'What is my approach to project ownership?', 'What are my professional strengths?', 'Which technical project can I discuss in an interview?'];
-  return ['What are my strongest technical skills?', 'Which AI projects have I worked on?', 'Tell me about my education.', 'How do I approach problem solving?', 'What would I bring to a collaborative team?'];
+  if (asked.includes('project')) return ['What technical skills did you use in that project?', 'What was the hardest problem you solved?', 'How did you collaborate with the team?', 'What would you improve next time?', 'Tell me about your research experience.'];
+  if (asked.includes('skill') || asked.includes('technical')) return ['Which project best demonstrates your technical skills?', 'How do you approach a difficult engineering problem?', 'What are your strongest collaboration skills?', 'How have you used research in your work?', 'What kind of AI role suits you?'];
+  if (asked.includes('team') || asked.includes('leadership') || asked.includes('work')) return ['Tell me about your research and leadership experience.', 'How do you contribute to a collaborative team?', 'What is your approach to project ownership?', 'What are your professional strengths?', 'Which technical project can you discuss in an interview?'];
+  return ['What are your strongest technical skills?', 'Which AI projects have you worked on?', 'Tell me about your education.', 'How do you approach problem solving?', 'What would you bring to a collaborative team?'];
 }
 
 function App() {
@@ -65,10 +65,6 @@ function App() {
   const endRef = useRef(null);
   const inputRef = useRef(null);
   const activeSessionId = useRef(null);
-
-  useEffect(() => {
-    fetch('/history').then((response) => response.json()).then((data) => setMessages(data.messages || [])).catch(() => {});
-  }, []);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
   useEffect(() => {
@@ -110,7 +106,7 @@ function App() {
     const optimistic = [...messages, { role: 'user', content: text }];
     setMessages(optimistic);
     try {
-      const response = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text }) });
+      const response = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, history: messages }) });
       if (!response.ok || !response.body) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || 'The assistant could not respond.');
@@ -149,7 +145,6 @@ function App() {
 
   async function newChat() {
     if (loading) return;
-    await fetch('/reset', { method: 'POST' });
     activeSessionId.current = null;
     setMessages([]); setError(''); setInput(''); setMenuOpen(false); inputRef.current?.focus();
   }

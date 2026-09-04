@@ -26,7 +26,7 @@ separate Node.js build step is required.
 - `POST /reset` — clear the conversation while retaining the system prompt.
 - `GET /health` — verify the backend is running.
 
-Every `/chat` call appends the UI message as a `user` role and the model reply as
-an `assistant` role after streaming completes. The next model call receives the
-system prompt plus all that history, so follow-up questions retain context.
-History is held only in memory and is cleared when the server restarts.
+Every `/chat` call receives only the requesting browser's prior messages along
+with its new question. The backend does not keep a global conversation, so one
+user cannot see another user's conversation. Sidebar sessions are stored in the
+browser's local storage; opening the app in another tab starts a fresh chat.
