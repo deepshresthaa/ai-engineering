@@ -52,6 +52,7 @@ question="What is his salary?"
 
 
 ### traditional way of searching context based on key searching, not semantic searching on vectorDB:
+### Retrieval
 def retrieve_information(question):
     if "department" in question:
         return knowledge_base["department"]
@@ -62,5 +63,7 @@ def retrieve_information(question):
 
 
 context=retrieve_information(question)
+### Augmentation: injecting relevant information searched from knowledge base into LLM request as context.
 ans=ask_llm(question,context)
+
 print(ans)
