@@ -1,0 +1,12 @@
+[project]
+name = "05-multi-tenant-rag-with-qdrant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "dotenv>=0.9.9",
+    "groq>=1.7.0",
+    "qdrant-client>=1.19.0",
+    "sentence-transformers>=6.0.1",
+]
